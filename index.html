@@ -1,0 +1,1026 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+  "http://w3.org"/TR/xhtml/DTD/xhtml1-strict.dtd>
+<html xmlns="http://w3.org" xml:lang="en" lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+  <!-- CHALLENGE #5 + #8: more head tags (description, keywords, author, viewport for responsiveness) -->
+  <meta name="description" content="CourseFeed: browse 50 college courses, their subjects, career paths and duration." />
+  <meta name="keywords" content="college courses, subjects, career paths, degree programs" />
+  <meta name="author" content="CourseFeed" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourseFeed - College Courses</title>
+
+  <!--FAVICON-->
+  <link rel="icon" type="image/jpg" href="images/favicon.jpg">
+
+  <!-- CSS: link to the style file -->
+  <style>
+/* ===== CSS PART 1: COLORS AND BASIC SETTINGS ===== */
+:root {
+  --bg: #f0f2f5;
+  --white: #ffffff;
+  --blue: #1877f2;
+  --light-blue: #e7f3ff;
+  --gray: #65676b;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: #1c1e21;
+}
+
+button { font: inherit; border: 0; background: none; cursor: pointer; }
+
+/* ===== CSS PART 2: TOP BAR ===== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--white);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  display: grid;
+  place-items: center;
+}
+
+#search {
+  height: 40px;
+  width: 300px;
+  max-width: 100%;
+  border: 0;
+  border-radius: 20px;
+  padding: 0 16px;
+  background: var(--bg);
+}
+
+/* ===== CSS PART 3: PAGE LAYOUT (sidebar on the left, feed fills the rest) ===== */
+.layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);  /* minmax(0, 1fr) lets the cards row scroll inside the page */
+  gap: 24px;
+  padding: 16px;
+}
+
+/* ===== CSS PART 4: LEFT SIDEBAR ===== */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: start;
+  position: sticky;
+  top: 72px;
+  max-height: calc(100vh - 88px);
+  overflow-y: auto;
+}
+
+.menu-item {
+  text-align: left;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.menu-item:hover { background: rgba(0, 0, 0, 0.06); }
+.menu-item.active { background: var(--light-blue); color: var(--blue); }
+
+/* Category list (the new use of the left space) */
+.side-title {
+  margin: 16px 12px 4px;
+  font-size: 16px;
+  color: var(--gray);
+}
+
+.categories { display: flex; flex-direction: column; gap: 2px; }
+
+.category-btn {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.category-btn:hover { background: rgba(0, 0, 0, 0.06); }
+.category-btn.active { background: var(--light-blue); color: var(--blue); font-weight: 600; }
+.category-btn .num { color: var(--gray); font-size: 13px; }
+
+/* ===== CSS PART 5: "WHAT'S ON YOUR MIND" BOX ===== */
+.composer {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 16px;
+  color: var(--gray);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+/* ===== CSS PART 6: COURSE CARDS (stories row) ===== */
+.main { min-width: 0; max-width: 900px; }  /* min-width: 0 stops the page from stretching sideways */
+
+.stories-wrap { position: relative; }
+
+.stories {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 16px 0;
+  scroll-behavior: smooth;
+  scrollbar-width: none;      /* hide the scrollbar, use the arrows */
+}
+.stories::-webkit-scrollbar { display: none; }
+
+/* arrow buttons on the left and right of the cards */
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--white);
+  font-size: 28px;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.arrow:hover { background: var(--light-blue); }
+.arrow.left { left: -12px; }
+.arrow.right { right: -12px; }
+
+.story {
+  flex: none;
+  width: 120px;
+  height: 190px;
+  border-radius: 12px;
+  color: white;
+  padding: 10px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+}
+
+.story .emoji {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 44px;
+}
+
+.story .name { font-weight: 600; font-size: 14px; }
+.story { transition: transform 0.15s; }
+.story:hover { transform: translateY(-3px); }
+.story.active { outline: 4px solid var(--blue); outline-offset: -4px; }
+
+.no-result { padding: 24px; color: var(--gray); }
+
+/* ===== CSS PART 7: FEED POSTS ===== */
+.post {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.post-header small { color: var(--gray); }
+.hide-btn { font-size: 18px; color: var(--gray); }
+
+.big-text {
+  font-family: Georgia, serif;
+  font-size: 28px;
+  line-height: 1.3;
+  padding: 16px 0;
+}
+
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.tag {
+  background: var(--light-blue);
+  color: var(--blue);
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 14px;
+}
+
+.post ul { padding-left: 20px; line-height: 1.8; }
+
+/* ===== CSS PART 8: PHONE SCREENS ===== */
+@media (max-width: 800px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { flex-direction: row; flex-wrap: wrap; position: static; max-height: none; }
+  .menu-item { white-space: nowrap; }
+  .side-title { width: 100%; }
+  .categories { flex-direction: row; flex-wrap: wrap; }
+  .arrow.left { left: 0; }
+  .arrow.right { right: 0; }
+}
+
+/* ===== CSS PART 9 (NEW): CHALLENGES #7, #9, #10, #11 ===== */
+.info-box { background: var(--white); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.info-box h2 { margin-bottom: 8px; }
+.info-box p, .info-box ol, .info-box table { margin: 8px 0; }
+.info-box ol { padding-left: 20px; }
+.highlight { background: var(--light-blue); color: var(--blue); padding: 0 4px; border-radius: 4px; }
+
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+th { background: var(--light-blue); }
+
+/* responsive images and video (Challenge #10) */
+img, video { max-width: 100%; height: auto; }
+.video-box { position: relative; padding-top: 56.25%; margin-bottom: 12px; }
+.video-box iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+/* contact form design (Challenge #9) */
+form label { display: block; margin: 12px 0 4px; font-weight: 600; }
+form input, form select, form textarea { width: 100%; padding: 10px 12px; border: 1px solid #ccd0d5; border-radius: 8px; font: inherit; }
+form input:focus, form select:focus, form textarea:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
+.submit-btn { margin-top: 12px; padding: 10px 24px; border-radius: 8px; background: var(--blue); color: white; font-weight: 600; }
+
+/* How To: tabs, accordion, modal, back-to-top, progress bar, tooltip (Challenge #11) */
+.tabs { margin-top: 16px; border-bottom: 1px solid #ddd; }
+.tab-btn { padding: 8px 16px; border-bottom: 3px solid transparent; }
+.tab-btn.active { border-color: var(--blue); color: var(--blue); }
+.tab-panel { display: none; padding: 12px 0; }
+.accordion { width: 100%; text-align: left; padding: 12px; margin-top: 4px; background: var(--bg); border-radius: 8px; font-weight: 600; }
+.accordion:hover, .accordion.open { background: var(--light-blue); }
+.panel { display: none; padding: 0 12px; }
+.modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); z-index: 20; align-items: center; justify-content: center; }
+.modal-content { background: var(--white); border-radius: 12px; padding: 24px; max-width: 400px; width: 90%; }
+.to-top { display: none; position: fixed; right: 20px; bottom: 20px; z-index: 9; width: 44px; height: 44px; border-radius: 50%; background: var(--blue); color: white; font-size: 20px; }
+#progress { position: fixed; top: 0; left: 0; height: 4px; width: 0; background: var(--blue); z-index: 10; }
+.tooltip { position: relative; border-bottom: 1px dotted var(--gray); cursor: help; }
+.tooltip .tip { visibility: hidden; position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 4px 8px; border-radius: 6px; font-size: 13px; white-space: nowrap; }
+.tooltip:hover .tip { visibility: visible; }
+
+@media (max-width: 600px) {
+  .info-box { padding: 12px; }
+  th, td { padding: 6px; font-size: 14px; }
+  .tab-btn { padding: 8px; }
+}
+  </style>
+
+  <!-- CHALLENGE #6: internal CSS -->
+  <style>
+    .site-footer { background: var(--white); text-align: center; padding: 16px; margin-top: 24px; box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.15); }
+  </style>
+</head>
+<body>
+
+  <!-- HTML PART 1: TOP BAR (logo + search box) -->
+  <header class="topbar">
+    <div class="logo">C</div>
+    <input id="search" type="search" placeholder="Search a course">
+  </header>
+
+  <div class="layout">
+
+    <!-- HTML PART 2: LEFT SIDEBAR (menu to pick a section) -->
+    <nav class="sidebar">
+      <button class="menu-item active" data-section="all">🏠 All</button>
+      <button class="menu-item" data-section="overview">📖 Overview</button>
+      <button class="menu-item" data-section="subjects">📚 Subjects</button>
+      <button class="menu-item" data-section="careers">💼 Career Paths</button>
+      <button class="menu-item" data-section="duration">⏳ Duration</button>
+
+      <!-- HTML PART 2B: COURSE CATEGORIES (buttons are added by JavaScript) -->
+      <h3 class="side-title">Course categories</h3>
+      <div class="categories" id="categories"></div>
+    </nav>
+
+    <main class="main">
+
+      <!-- HTML PART 3: "WHAT'S ON YOUR MIND" BOX -->
+      <div class="composer">What course are you curious about?</div>
+
+      <!-- HTML PART 4: COURSE CARDS (like Facebook stories) -->
+      <!-- the arrow buttons scroll the row left and right -->
+      <div class="stories-wrap">
+        <button class="arrow left" id="scrollLeft" aria-label="Scroll left">&lsaquo;</button>
+        <div class="stories" id="stories"></div>
+        <button class="arrow right" id="scrollRight" aria-label="Scroll right">&rsaquo;</button>
+      </div>
+
+      <!-- HTML PART 5: FEED (posts are added here by JavaScript) -->
+      <div id="feed"></div>
+
+      <!-- CHALLENGES #2, #3, #7, #9, #11: -->
+      <section id="about" class="info-box">
+        <h2>About CourseFeed</h2>
+        <p>CourseFeed helps you <strong>compare</strong> <span class="highlight">college courses</span> before you enrol. Most degrees take <span class="tooltip">4 years<span class="tip">Typical full-time study</span></span>. Learn how it was built at <a href="https://www.w3schools.com/html/" target="_blank">W3Schools</a>.</p>
+        <img src="images/favicon.jpg" alt="CourseFeed logo" width="64" height="64" />
+        <ol>
+          <li>Pick a course card</li>
+          <li>Read its subjects</li>
+          <li>Check its career paths</li>
+        </ol>
+        <table>
+          <tr><th>Years</th><th>Example course</th></tr>
+          <tr><td>4</td><td>BS Computer Science</td></tr>
+          <tr><td>5</td><td>BS Civil Engineering</td></tr>
+          <tr><td>6</td><td>Doctor of Veterinary Medicine</td></tr>
+        </table>
+
+        <!-- HOW TO #1: Tabs -->
+        <div class="tabs">
+          <button class="tab-btn active" type="button" data-tab="tab1">Mission</button>
+          <button class="tab-btn" type="button" data-tab="tab2">Vision</button>
+        </div>
+        <div id="tab1" class="tab-panel" style="display: block;"><p>Make choosing a course easy.</p></div>
+        <div id="tab2" class="tab-panel"><p>Every student finds the right path.</p></div>
+
+        <!-- HOW TO #2: Accordion -->
+        <button class="accordion" type="button">How many courses are listed?</button>
+        <div class="panel"><p>50 courses in 7 categories.</p></div>
+        <button class="accordion" type="button">Can I search by name?</button>
+        <div class="panel"><p>Yes, use the search box at the top.</p></div>
+      </section>
+
+      <aside class="info-box">
+        <p>Questions about a course?</p>
+        <!-- HOW TO #3: Modal -->
+        <button id="openModal" class="submit-btn" type="button">Need help?</button>
+      </aside>
+
+      <!-- CHALLENGE #9: iframe video + local mp4 video -->
+      <section id="videos" class="info-box">
+        <h2>Watch</h2>
+        <div class="video-box" style="max-width: 560px;">
+          <iframe src="https://www.youtube.com/embed/ZUW1PjzE5vE" title="Embedded video" width="350" height="150" allowfullscreen="allowfullscreen"></iframe></div>
+        <video controls="controls" width="350" height="250"
+       ><source src="videos/intro.mp4" type="video/mp4" /> </video>
+      </section>
+
+      <!-- CHALLENGE #9: contact form with design -->
+      <section id="contact" class="info-box">
+        <h2>Contact us</h2>
+        <form id="contactForm" action="#" method="post">
+          <label for="cname">Name</label>
+          <input type="text" id="cname" name="name" required="required" />
+          <label for="cemail">Email</label>
+          <input type="email" id="cemail" name="email" required="required" />
+          <label for="ccourse">Course of interest</label>
+          <select id="ccourse" name="course">
+            <option>BS Computer Science</option>
+            <option>BS Nursing</option>
+            <option>BS Business Administration</option>
+          </select>
+          <label for="cmsg">Message</label>
+          <textarea id="cmsg" name="message" rows="4"></textarea>
+          <button type="submit" class="submit-btn">Send</button>
+          <p id="formNote"></p>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- CHALLENGE #3: footer -->
+  <footer class="site-footer">
+    <p style="color: #65676b; font-size: 14px;">&copy; 2026 CourseFeed - College Courses</p>
+  </footer>
+
+  <!-- HOW TO #3: Modal box -->
+  <div id="helpModal" class="modal">
+    <div class="modal-content">
+      <h2>Need help?</h2>
+      <p>Pick a course card, then use the menu on the left to read each section.</p>
+      <button id="closeModal" class="submit-btn" type="button">Close</button>
+    </div>
+  </div>
+
+  <!-- HOW TO #4 + #5: scroll progress bar and back-to-top button -->
+  <div id="progress"></div>
+  <button id="toTop" class="to-top" type="button" aria-label="Back to top">&uarr;</button>
+
+  <!-- JAVASCRIPT: link to the script file -->
+  <script>
+// ===== JAVASCRIPT PART 1: COURSE DATA =====
+// 50 courses in total. To add a new course, copy one block and change the text.
+const courses = [
+  {
+    id: "cs", name: "BS Computer Science", emoji: "💻", color: "#1b4fd8",
+    overview: "Learn how software works and how to build it.",
+    subjects: ["Programming", "Data Structures", "Algorithms", "Databases", "Networks", "Thesis"],
+    careers: ["Software Developer", "Data Analyst", "Cybersecurity Specialist", "AI Engineer"],
+    years: 4
+  },
+  {
+    id: "nursing", name: "BS Nursing", emoji: "🩺", color: "#0f9d8a",
+    overview: "Prepare to care for patients in hospitals and communities.",
+    subjects: ["Anatomy", "Pharmacology", "Fundamentals of Nursing", "Community Health", "Clinical Internship"],
+    careers: ["Staff Nurse", "Community Health Nurse", "Nurse Educator", "Clinical Researcher"],
+    years: 4
+  },
+  {
+    id: "business", name: "BS Business Administration", emoji: "📊", color: "#c2791c",
+    overview: "Understand how companies run: marketing, finance and management.",
+    subjects: ["Management", "Accounting", "Marketing", "Business Law", "Finance", "Entrepreneurship"],
+    careers: ["Marketing Associate", "Business Analyst", "HR Officer", "Entrepreneur"],
+    years: 4
+  },
+  {
+    id: "civil", name: "BS Civil Engineering", emoji: "🏗️", color: "#7a5c3e",
+    overview: "Design and build roads, bridges, buildings and water systems.",
+    subjects: ["Calculus", "Physics", "Surveying", "Structural Theory", "Hydraulics", "Design Project"],
+    careers: ["Structural Engineer", "Site Engineer", "Project Manager", "Infrastructure Engineer"],
+    years: 5
+  },
+  {
+    id: "psych", name: "BS Psychology", emoji: "🧠", color: "#8a3ffc",
+    overview: "Study behavior and the mind through research and counseling basics.",
+    subjects: ["General Psychology", "Statistics", "Social Psychology", "Assessment", "Thesis", "Practicum"],
+    careers: ["Guidance Associate", "HR Specialist", "Research Assistant", "UX Researcher"],
+    years: 4
+  },
+  {
+    id: "educ", name: "BS Education", emoji: "🍎", color: "#d1384f",
+    overview: "Train to teach: lesson planning, classroom management and your subject.",
+    subjects: ["Child Development", "Facilitating Learning", "Assessment", "Curriculum", "Practice Teaching"],
+    careers: ["Elementary Teacher", "High School Teacher", "Curriculum Writer", "School Administrator"],
+    years: 4
+  },
+  {
+    id: "arch", name: "BS Architecture", emoji: "📐", color: "#374151",
+    overview: "Combine art and technology to design buildings and spaces.",
+    subjects: ["Design Fundamentals", "Architectural Drawing", "Building Materials", "Site Planning", "Thesis"],
+    careers: ["Architect", "Interior Designer", "Urban Planner", "BIM Specialist"],
+    years: 5
+  },
+  {
+    id: "it", name: "BS Information Technology", emoji: "🖥️", color: "#0b7285",
+    overview: "Set up, run and secure the computer systems and networks that organizations depend on.",
+    subjects: ["Programming", "Web Development", "Networking", "Systems Administration", "Capstone"],
+    careers: ["IT Support Specialist", "Web Developer", "Network Administrator", "Systems Analyst"],
+    years: 4
+  },
+  {
+    id: "is", name: "BS Information Systems", emoji: "🗂️", color: "#9c36b5",
+    overview: "Connect business needs with technology by designing and managing information systems.",
+    subjects: ["Systems Analysis", "Databases", "Business Processes", "IT Project Management", "Capstone"],
+    careers: ["Business Systems Analyst", "Database Administrator", "IT Consultant", "Project Coordinator"],
+    years: 4
+  },
+  {
+    id: "compe", name: "BS Computer Engineering", emoji: "🔌", color: "#2f9e44",
+    overview: "Build both the hardware and software of computers and smart devices.",
+    subjects: ["Digital Logic", "Microprocessors", "Embedded Systems", "Programming", "Circuits", "Design Project"],
+    careers: ["Embedded Systems Engineer", "Hardware Engineer", "Network Engineer", "Firmware Developer"],
+    years: 5
+  },
+  {
+    id: "ee", name: "BS Electrical Engineering", emoji: "⚡", color: "#e8590c",
+    overview: "Design and maintain systems that generate, distribute and use electric power.",
+    subjects: ["Circuit Analysis", "Electromagnetics", "Power Systems", "Machines", "Control Systems"],
+    careers: ["Electrical Engineer", "Power Plant Engineer", "Maintenance Engineer", "Energy Consultant"],
+    years: 5
+  },
+  {
+    id: "me", name: "BS Mechanical Engineering", emoji: "⚙️", color: "#364fc7",
+    overview: "Design machines, engines and mechanical systems, from small tools to large plants.",
+    subjects: ["Thermodynamics", "Fluid Mechanics", "Machine Design", "Heat Transfer", "Design Project"],
+    careers: ["Mechanical Engineer", "Plant Engineer", "HVAC Designer", "Automotive Engineer"],
+    years: 5
+  },
+  {
+    id: "ece", name: "BS Electronics Engineering", emoji: "📡", color: "#1b4fd8",
+    overview: "Work with electronic devices, communication systems and signal processing.",
+    subjects: ["Electronics", "Communications", "Signals and Systems", "Microcontrollers", "Design Project"],
+    careers: ["Electronics Engineer", "Telecom Engineer", "Test Engineer", "Semiconductor Technician"],
+    years: 5
+  },
+  {
+    id: "che", name: "BS Chemical Engineering", emoji: "🧪", color: "#0f9d8a",
+    overview: "Turn raw materials into useful products using chemistry, physics and process design.",
+    subjects: ["Chemistry", "Material Balances", "Reaction Engineering", "Process Control", "Plant Design"],
+    careers: ["Process Engineer", "Quality Engineer", "Production Supervisor", "Environmental Engineer"],
+    years: 5
+  },
+  {
+    id: "ie", name: "BS Industrial Engineering", emoji: "🏭", color: "#c2791c",
+    overview: "Make factories, supply chains and services faster, safer and cheaper to run.",
+    subjects: ["Operations Research", "Work Study", "Quality Control", "Supply Chain", "Facilities Planning"],
+    careers: ["Industrial Engineer", "Supply Chain Analyst", "Quality Manager", "Operations Planner"],
+    years: 5
+  },
+  {
+    id: "mining", name: "BS Mining Engineering", emoji: "⛏️", color: "#7a5c3e",
+    overview: "Plan and manage the safe extraction of minerals from the earth.",
+    subjects: ["Geology", "Mine Surveying", "Rock Mechanics", "Mineral Processing", "Mine Safety"],
+    careers: ["Mining Engineer", "Mine Planner", "Safety Officer", "Geotechnical Analyst"],
+    years: 5
+  },
+  {
+    id: "aero", name: "BS Aeronautical Engineering", emoji: "✈️", color: "#8a3ffc",
+    overview: "Study how aircraft fly and how to design, test and maintain them.",
+    subjects: ["Aerodynamics", "Aircraft Structures", "Propulsion", "Flight Mechanics", "Design Project"],
+    careers: ["Aircraft Design Engineer", "Maintenance Engineer", "Flight Test Analyst", "Aviation Consultant"],
+    years: 5
+  },
+  {
+    id: "acct", name: "BS Accountancy", emoji: "🧾", color: "#d1384f",
+    overview: "Record, analyze and report financial information, and prepare for the CPA exam.",
+    subjects: ["Financial Accounting", "Cost Accounting", "Taxation", "Auditing", "Business Law"],
+    careers: ["Accountant", "Auditor", "Tax Specialist", "Financial Controller"],
+    years: 4
+  },
+  {
+    id: "mktg", name: "BS Marketing Management", emoji: "📣", color: "#374151",
+    overview: "Learn how to understand customers and promote products and brands.",
+    subjects: ["Consumer Behavior", "Advertising", "Digital Marketing", "Market Research", "Sales Management"],
+    careers: ["Marketing Manager", "Brand Specialist", "Social Media Manager", "Market Researcher"],
+    years: 4
+  },
+  {
+    id: "fin", name: "BS Financial Management", emoji: "💰", color: "#0b7285",
+    overview: "Learn how organizations raise, invest and manage money.",
+    subjects: ["Corporate Finance", "Investments", "Banking", "Financial Markets", "Risk Management"],
+    careers: ["Financial Analyst", "Bank Officer", "Investment Associate", "Credit Analyst"],
+    years: 4
+  },
+  {
+    id: "entre", name: "BS Entrepreneurship", emoji: "🚀", color: "#9c36b5",
+    overview: "Learn to start, run and grow your own business.",
+    subjects: ["Business Planning", "Small Business Management", "Product Development", "Marketing", "Business Finance"],
+    careers: ["Business Owner", "Startup Founder", "Product Manager", "Business Consultant"],
+    years: 4
+  },
+  {
+    id: "econ", name: "BS Economics", emoji: "📈", color: "#2f9e44",
+    overview: "Study how people, businesses and governments make choices with limited resources.",
+    subjects: ["Microeconomics", "Macroeconomics", "Econometrics", "Public Finance", "Thesis"],
+    careers: ["Economist", "Policy Analyst", "Data Analyst", "Banker"],
+    years: 4
+  },
+  {
+    id: "hm", name: "BS Hospitality Management", emoji: "🏨", color: "#e8590c",
+    overview: "Prepare for careers in hotels, restaurants and food service.",
+    subjects: ["Food and Beverage Service", "Front Office", "Housekeeping", "Kitchen Operations", "Practicum"],
+    careers: ["Hotel Manager", "Restaurant Manager", "Events Coordinator", "Food Service Supervisor"],
+    years: 4
+  },
+  {
+    id: "tm", name: "BS Tourism Management", emoji: "🧳", color: "#364fc7",
+    overview: "Learn how to plan, promote and manage travel and tourism services.",
+    subjects: ["Tourism Planning", "Travel Operations", "Geography", "Event Management", "Practicum"],
+    careers: ["Travel Agent", "Tour Operator", "Tourism Officer", "Events Planner"],
+    years: 4
+  },
+  {
+    id: "medtech", name: "BS Medical Technology", emoji: "🔬", color: "#1b4fd8",
+    overview: "Run laboratory tests that help doctors diagnose and treat patients.",
+    subjects: ["Hematology", "Clinical Chemistry", "Microbiology", "Immunology", "Internship"],
+    careers: ["Medical Technologist", "Lab Analyst", "Blood Bank Technologist", "Research Assistant"],
+    years: 4
+  },
+  {
+    id: "pharm", name: "BS Pharmacy", emoji: "💊", color: "#0f9d8a",
+    overview: "Study medicines: how they are made, how they work and how to use them safely.",
+    subjects: ["Pharmaceutical Chemistry", "Pharmacology", "Dispensing", "Pharmacy Law", "Internship"],
+    careers: ["Pharmacist", "Hospital Pharmacist", "Drug Safety Officer", "Pharmaceutical Sales"],
+    years: 4
+  },
+  {
+    id: "pt", name: "BS Physical Therapy", emoji: "🏃", color: "#c2791c",
+    overview: "Help patients recover movement and manage pain through exercise and therapy.",
+    subjects: ["Anatomy", "Kinesiology", "Therapeutic Exercise", "Neurorehabilitation", "Clinical Internship"],
+    careers: ["Physical Therapist", "Sports Rehab Specialist", "Home Care Therapist", "Wellness Coach"],
+    years: 4
+  },
+  {
+    id: "radtech", name: "BS Radiologic Technology", emoji: "🩻", color: "#7a5c3e",
+    overview: "Operate X-ray, CT and MRI equipment to create images for diagnosis.",
+    subjects: ["Radiographic Positioning", "Radiation Physics", "Anatomy", "Imaging Equipment", "Clinical Internship"],
+    careers: ["Radiologic Technologist", "CT Technologist", "MRI Technologist", "Imaging Specialist"],
+    years: 4
+  },
+  {
+    id: "bio", name: "BS Biology", emoji: "🧬", color: "#8a3ffc",
+    overview: "Study living things, from cells and genes to whole ecosystems.",
+    subjects: ["Cell Biology", "Genetics", "Ecology", "Microbiology", "Thesis"],
+    careers: ["Research Assistant", "Lab Technician", "Science Teacher", "Environmental Officer"],
+    years: 4
+  },
+  {
+    id: "chem", name: "BS Chemistry", emoji: "⚗️", color: "#d1384f",
+    overview: "Explore the structure and behavior of matter and how substances change.",
+    subjects: ["General Chemistry", "Organic Chemistry", "Analytical Chemistry", "Physical Chemistry", "Thesis"],
+    careers: ["Chemist", "Quality Control Analyst", "Lab Scientist", "Product Developer"],
+    years: 4
+  },
+  {
+    id: "math", name: "BS Mathematics", emoji: "➗", color: "#374151",
+    overview: "Build strong skills in logical thinking, problem solving and abstract reasoning.",
+    subjects: ["Calculus", "Linear Algebra", "Probability", "Abstract Algebra", "Thesis"],
+    careers: ["Data Analyst", "Actuary", "Statistician", "Math Teacher"],
+    years: 4
+  },
+  {
+    id: "physics", name: "BS Physics", emoji: "🔭", color: "#0b7285",
+    overview: "Study matter, energy, motion and the laws that govern the universe.",
+    subjects: ["Mechanics", "Electromagnetism", "Quantum Physics", "Thermodynamics", "Thesis"],
+    careers: ["Physicist", "Research Scientist", "Lab Technician", "Science Teacher"],
+    years: 4
+  },
+  {
+    id: "envsci", name: "BS Environmental Science", emoji: "🌱", color: "#9c36b5",
+    overview: "Study the environment and find ways to protect it and use resources wisely.",
+    subjects: ["Ecology", "Environmental Chemistry", "Waste Management", "Climate Science", "Field Practicum"],
+    careers: ["Environmental Officer", "Sustainability Analyst", "Conservation Scientist", "Climate Researcher"],
+    years: 4
+  },
+  {
+    id: "agri", name: "BS Agriculture", emoji: "🌾", color: "#2f9e44",
+    overview: "Learn modern ways to grow crops, raise animals and manage farms.",
+    subjects: ["Crop Science", "Soil Science", "Animal Science", "Farm Management", "Practicum"],
+    careers: ["Farm Manager", "Agriculturist", "Agribusiness Owner", "Crop Technician"],
+    years: 4
+  },
+  {
+    id: "forestry", name: "BS Forestry", emoji: "🌲", color: "#e8590c",
+    overview: "Learn how to protect, grow and manage forests and watersheds.",
+    subjects: ["Dendrology", "Silviculture", "Forest Management", "Wildlife Conservation", "Field Practicum"],
+    careers: ["Forester", "Park Ranger", "Forest Planner", "Conservation Officer"],
+    years: 4
+  },
+  {
+    id: "fisheries", name: "BS Fisheries", emoji: "🐟", color: "#364fc7",
+    overview: "Study fish and aquatic life, aquaculture and sustainable fishing.",
+    subjects: ["Aquaculture", "Marine Biology", "Fish Processing", "Fisheries Management", "Practicum"],
+    careers: ["Fisheries Technologist", "Aquaculturist", "Fish Farm Manager", "Marine Resource Officer"],
+    years: 4
+  },
+  {
+    id: "vetmed", name: "Doctor of Veterinary Medicine", emoji: "🐶", color: "#1b4fd8",
+    overview: "Learn to diagnose, treat and prevent illness in pets, farm animals and wildlife.",
+    subjects: ["Animal Anatomy", "Veterinary Pharmacology", "Surgery", "Animal Diseases", "Clinical Internship"],
+    careers: ["Veterinarian", "Livestock Health Officer", "Clinic Owner", "Animal Researcher"],
+    years: 6
+  },
+  {
+    id: "masscomm", name: "BA Mass Communication", emoji: "🎙️", color: "#0f9d8a",
+    overview: "Learn to tell stories and share information through media and technology.",
+    subjects: ["Media Writing", "Broadcasting", "Public Relations", "Media Ethics", "Production"],
+    careers: ["Broadcaster", "Content Creator", "PR Officer", "Social Media Specialist"],
+    years: 4
+  },
+  {
+    id: "journ", name: "BA Journalism", emoji: "📰", color: "#c2791c",
+    overview: "Learn to research, verify and write the news for print, broadcast and online.",
+    subjects: ["News Writing", "Feature Writing", "Media Law", "Photojournalism", "Practicum"],
+    careers: ["Reporter", "Editor", "Photojournalist", "News Producer"],
+    years: 4
+  },
+  {
+    id: "multimedia", name: "BS Multimedia Arts", emoji: "🎬", color: "#7a5c3e",
+    overview: "Create digital art, animation, video and interactive media.",
+    subjects: ["Digital Illustration", "Animation", "Video Editing", "Graphic Design", "Portfolio"],
+    careers: ["Graphic Designer", "Animator", "Video Editor", "UI/UX Designer"],
+    years: 4
+  },
+  {
+    id: "fa", name: "BFA Fine Arts", emoji: "🖌️", color: "#8a3ffc",
+    overview: "Develop your skills in drawing, painting, sculpture and creative expression.",
+    subjects: ["Drawing", "Painting", "Sculpture", "Art History", "Portfolio Exhibit"],
+    careers: ["Artist", "Illustrator", "Art Teacher", "Gallery Curator"],
+    years: 4
+  },
+  {
+    id: "music", name: "BA Music", emoji: "🎵", color: "#d1384f",
+    overview: "Train as a performer, composer or music teacher.",
+    subjects: ["Music Theory", "Ear Training", "Instrument Studies", "Composition", "Recital"],
+    careers: ["Musician", "Music Teacher", "Composer", "Sound Technician"],
+    years: 4
+  },
+  {
+    id: "polsci", name: "BA Political Science", emoji: "🏛️", color: "#374151",
+    overview: "Study government, politics, laws and how public decisions are made.",
+    subjects: ["Political Theory", "Philippine Government", "International Relations", "Public Policy", "Thesis"],
+    careers: ["Policy Researcher", "Government Staff", "Campaign Staff", "Pre-Law Student"],
+    years: 4
+  },
+  {
+    id: "pubad", name: "BS Public Administration", emoji: "🏢", color: "#0b7285",
+    overview: "Learn to manage government offices and public services.",
+    subjects: ["Public Management", "Local Governance", "Public Finance", "Policy Analysis", "Practicum"],
+    careers: ["Government Officer", "Local Government Staff", "Program Coordinator", "NGO Manager"],
+    years: 4
+  },
+  {
+    id: "crim", name: "BS Criminology", emoji: "🚔", color: "#9c36b5",
+    overview: "Study crime, law enforcement, the justice system and public safety.",
+    subjects: ["Criminal Law", "Criminal Investigation", "Forensic Science", "Police Administration", "Internship"],
+    careers: ["Police Officer", "Investigator", "Forensic Technician", "Security Manager"],
+    years: 4
+  },
+  {
+    id: "socwork", name: "BS Social Work", emoji: "🤝", color: "#2f9e44",
+    overview: "Learn to help individuals, families and communities in need.",
+    subjects: ["Human Behavior", "Social Welfare Policy", "Casework", "Community Organizing", "Field Practicum"],
+    careers: ["Social Worker", "Community Organizer", "NGO Program Officer", "Case Manager"],
+    years: 4
+  },
+  {
+    id: "socio", name: "BA Sociology", emoji: "👥", color: "#e8590c",
+    overview: "Study society, groups and the social forces that shape our lives.",
+    subjects: ["Social Theory", "Research Methods", "Social Problems", "Culture and Society", "Thesis"],
+    careers: ["Researcher", "Community Development Officer", "Policy Assistant", "Teacher"],
+    years: 4
+  },
+  {
+    id: "history", name: "BA History", emoji: "🏺", color: "#364fc7",
+    overview: "Study the past to understand how people and societies got to where they are.",
+    subjects: ["Philippine History", "World History", "Historiography", "Research Methods", "Thesis"],
+    careers: ["Historian", "Museum Staff", "Archivist", "Teacher"],
+    years: 4
+  },
+  {
+    id: "english", name: "BA English", emoji: "📖", color: "#1b4fd8",
+    overview: "Strengthen your reading, writing and speaking through language and literature.",
+    subjects: ["Literature", "Creative Writing", "Linguistics", "Rhetoric", "Thesis"],
+    careers: ["Writer", "Editor", "Teacher", "Content Specialist"],
+    years: 4
+  },
+  {
+    id: "philo", name: "BA Philosophy", emoji: "💭", color: "#0f9d8a",
+    overview: "Think deeply about knowledge, ethics, logic and what it means to live well.",
+    subjects: ["Logic", "Ethics", "Metaphysics", "Political Philosophy", "Thesis"],
+    careers: ["Teacher", "Writer", "Researcher", "Pre-Law Student"],
+    years: 4
+  }
+];
+
+// ===== JAVASCRIPT PART 2: CATEGORIES AND CURRENT CHOICES =====
+// Each category lists the ids of its courses.
+var categories = {
+  "Computing": ["cs", "it", "is"],
+  "Engineering and Architecture": ["civil", "compe", "ee", "me", "ece", "che", "ie", "mining", "aero", "arch"],
+  "Business and Hospitality": ["business", "acct", "mktg", "fin", "entre", "econ", "hm", "tm"],
+  "Health": ["nursing", "medtech", "pharm", "pt", "radtech", "vetmed"],
+  "Science and Environment": ["bio", "chem", "math", "physics", "envsci", "agri", "forestry", "fisheries"],
+  "Education and Social Sciences": ["educ", "psych", "polsci", "pubad", "crim", "socwork", "socio"],
+  "Arts and Media": ["multimedia", "fa", "music", "masscomm", "journ", "history", "english", "philo"]
+};
+
+var selectedCourse = "cs";        // which course card is chosen
+var selectedSection = "all";      // which sidebar item is chosen
+var selectedCategory = "All";     // which category is chosen
+var searchText = "";              // what the user typed in search
+
+// Returns the courses that match the search AND the chosen category
+function visibleCourses() {
+  return courses.filter(function (course) {
+    var matchesSearch = course.name.toLowerCase().indexOf(searchText) !== -1;
+    var matchesCategory = selectedCategory === "All" ||
+      categories[selectedCategory].indexOf(course.id) !== -1;
+    return matchesSearch && matchesCategory;
+  });
+}
+
+// If the chosen course is hidden by search/category, choose the first visible one
+function fixSelection() {
+  var list = visibleCourses();
+  var stillVisible = list.some(function (c) { return c.id === selectedCourse; });
+  if (!stillVisible) selectedCourse = list.length ? list[0].id : "";
+}
+
+// ===== JAVASCRIPT PART 2B: SHOW THE CATEGORY BUTTONS (left sidebar) =====
+function showCategories() {
+  var box = document.getElementById("categories");
+  box.innerHTML = "";
+
+  var names = ["All"].concat(Object.keys(categories));
+  names.forEach(function (name) {
+    var count = name === "All" ? courses.length : categories[name].length;
+    var button = document.createElement("button");
+    button.className = "category-btn";
+    if (name === selectedCategory) button.className += " active";
+    button.innerHTML = "<span>" + (name === "All" ? "All courses" : name) +
+                       '</span><span class="num">' + count + "</span>";
+
+    button.onclick = function () {
+      selectedCategory = name;
+      fixSelection();
+      showAll();
+    };
+    box.appendChild(button);
+  });
+}
+
+// ===== JAVASCRIPT PART 3: SHOW THE COURSE CARDS =====
+function showStories() {
+  var stories = document.getElementById("stories");
+  stories.innerHTML = "";
+
+  var list = visibleCourses();
+  if (list.length === 0) {
+    stories.innerHTML = '<p class="no-result">No course found. Try another word.</p>';
+    return;
+  }
+
+  list.forEach(function (course) {
+    var button = document.createElement("button");
+    button.className = "story";
+    if (course.id === selectedCourse) button.className += " active";
+    button.style.background = course.color;
+    button.innerHTML =
+      '<span class="emoji">' + course.emoji + '</span>' +
+      '<span class="name">' + course.name + '</span>';
+
+    // when clicked, choose this course
+    button.onclick = function () {
+      selectedCourse = course.id;
+      showAll();
+    };
+    stories.appendChild(button);
+  });
+
+  // keep the chosen card in view
+  var active = stories.querySelector(".active");
+  if (active) {
+    stories.scrollLeft = active.offsetLeft - stories.offsetLeft - 40;
+  }
+}
+
+// ===== JAVASCRIPT PART 4: BUILD ONE POST =====
+function makePost(course, section) {
+  var content = "";
+  var title = "";
+
+  if (section === "overview") {
+    title = "Overview";
+    content = '<p class="big-text">' + course.overview + '</p>';
+  }
+
+  if (section === "subjects") {
+    title = "Subjects";
+    content = '<div class="tags">';
+    course.subjects.forEach(function (s) {
+      content += '<span class="tag">' + s + '</span>';
+    });
+    content += '</div>';
+  }
+
+  if (section === "careers") {
+    title = "Career Paths";
+    content = "<ul>";
+    course.careers.forEach(function (c) {
+      content += "<li>" + c + "</li>";
+    });
+    content += "</ul>";
+  }
+
+  if (section === "duration") {
+    title = "Duration";
+    content = '<p class="big-text">' + course.years + ' years</p>' +
+              '<p>Typical full-time study length.</p>';
+  }
+
+  return '<div class="post">' +
+    '<div class="post-header">' +
+      '<div><strong>' + course.name + '</strong><br><small>' + title + '</small></div>' +
+      '<button class="hide-btn" onclick="this.closest(\'.post\').remove()">&times;</button>' +
+    '</div>' +
+    content +
+  '</div>';
+}
+
+// ===== JAVASCRIPT PART 5: SHOW THE FEED =====
+function showFeed() {
+  var feed = document.getElementById("feed");
+  var course = courses.find(function (c) { return c.id === selectedCourse; });
+  var sections = ["overview", "subjects", "careers", "duration"];
+
+  if (selectedSection !== "all") sections = [selectedSection];
+
+  if (!course) {
+    feed.innerHTML = '<p class="no-result">No course selected.</p>';
+    return;
+  }
+
+  var html = "";
+  sections.forEach(function (s) {
+    html += makePost(course, s);
+  });
+  feed.innerHTML = html;
+}
+
+function showAll() {
+  showCategories();
+  showStories();
+  showFeed();
+}
+
+// ===== JAVASCRIPT PART 6: SIDEBAR MENU CLICKS =====
+const menuItems = document.querySelectorAll(".menu-item");
+
+menuItems.forEach(function (item) {
+  item.onclick = function () {
+    menuItems.forEach(function (i) { i.classList.remove("active"); });
+    item.classList.add("active");
+    selectedSection = item.dataset.section;
+    showFeed();
+  };
+});
+
+// ===== JAVASCRIPT PART 7: SEARCH BOX =====
+document.getElementById("search").oninput = function (e) {
+  searchText = e.target.value.toLowerCase();
+  fixSelection();
+  showAll();
+};
+
+// ===== JAVASCRIPT PART 7B: ARROW BUTTONS (scroll the course cards) =====
+document.getElementById("scrollLeft").onclick = function () {
+  document.getElementById("stories").scrollLeft -= 400;
+};
+document.getElementById("scrollRight").onclick = function () {
+  document.getElementById("stories").scrollLeft += 400;
+};
+
+// ===== JAVASCRIPT PART 8: START THE PAGE =====
+showAll();
+
+// ===== JAVASCRIPT PART 9 (NEW): CHALLENGES #9 + #11 =====
+// HOW TO #1: Tabs
+document.querySelectorAll(".tab-btn").forEach(function (b) {
+  b.onclick = function () {
+    document.querySelectorAll(".tab-btn").forEach(function (x) { x.classList.remove("active"); });
+    document.querySelectorAll(".tab-panel").forEach(function (p) { p.style.display = "none"; });
+    b.classList.add("active");
+    document.getElementById(b.dataset.tab).style.display = "block";
+  };
+});
+
+// HOW TO #2: Accordion
+document.querySelectorAll(".accordion").forEach(function (a) {
+  a.onclick = function () {
+    a.classList.toggle("open");
+    var p = a.nextElementSibling;
+    p.style.display = p.style.display === "block" ? "none" : "block";
+  };
+});
+
+// HOW TO #3: Modal box
+var modal = document.getElementById("helpModal");
+document.getElementById("openModal").onclick = function () { modal.style.display = "flex"; };
+document.getElementById("closeModal").onclick = function () { modal.style.display = "none"; };
+modal.onclick = function (e) { if (e.target === modal) modal.style.display = "none"; };
+
+// HOW TO #4 + #5: scroll progress bar and back-to-top button
+window.addEventListener("scroll", function () {
+  var d = document.documentElement;
+  var max = d.scrollHeight - d.clientHeight;
+  document.getElementById("progress").style.width = (max ? d.scrollTop / max * 100 : 0) + "%";
+  document.getElementById("toTop").style.display = d.scrollTop > 300 ? "block" : "none";
+});
+document.getElementById("toTop").onclick = function () {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+// CHALLENGE #9: contact form (shows a thank-you message)
+document.getElementById("contactForm").onsubmit = function (e) {
+  e.preventDefault();
+  document.getElementById("formNote").textContent =
+    "Thanks, " + document.getElementById("cname").value + "! We got your message.";
+  this.reset();
+};
+
+// CHALLENGE #9: fill "Course of interest" with every course from the courses list
+var courseSelect = document.getElementById("ccourse");
+courses.forEach(function (course) {
+  var option = document.createElement("option");
+  option.textContent = course.name;
+  courseSelect.appendChild(option);
+});
+  </script>
+</body>
+</html>
