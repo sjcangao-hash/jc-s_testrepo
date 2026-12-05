@@ -1,7 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
-  "http://w3.org"/TR/xhtml/DTD/xhtml1-strict.dtd>
-<html xmlns="http://w3.org" xml:lang="en" lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 
@@ -13,9 +11,9 @@
   <title>CourseFeed - College Courses</title>
 
   <!--FAVICON-->
-  <link rel="icon" type="image/jpg" href="images/favicon.jpg">
+  <link rel="icon" type="image/jpeg" href="images/favicon.jpg" />
 
-  <!-- CSS: link to the style file -->
+  <!-- CSS: all styles are inside this file -->
   <style>
 /* ===== CSS PART 1: COLORS AND BASIC SETTINGS ===== */
 :root {
@@ -298,7 +296,7 @@ form input:focus, form select:focus, form textarea:focus { outline: 2px solid va
   <!-- HTML PART 1: TOP BAR (logo + search box) -->
   <header class="topbar">
     <div class="logo">C</div>
-    <input id="search" type="search" placeholder="Search a course">
+    <input id="search" type="search" placeholder="Search a course" aria-label="Search a course" />
   </header>
 
   <div class="layout">
@@ -335,7 +333,7 @@ form input:focus, form select:focus, form textarea:focus { outline: 2px solid va
       <!-- CHALLENGES #2, #3, #7, #9, #11: -->
       <section id="about" class="info-box">
         <h2>About CourseFeed</h2>
-        <p>CourseFeed helps you <strong>compare</strong> <span class="highlight">college courses</span> before you enrol. Most degrees take <span class="tooltip">4 years<span class="tip">Typical full-time study</span></span>. Learn how it was built at <a href="https://www.w3schools.com/html/" target="_blank">W3Schools</a>.</p>
+        <p>CourseFeed helps you <strong>compare</strong> <span class="highlight">college courses</span> before you enrol. Most degrees take <span class="tooltip">4 years<span class="tip">Typical full-time study</span></span>. Learn how it was built at <a href="https://www.w3schools.com/html/" target="_blank" rel="noopener noreferrer">W3Schools</a>.</p>
         <img src="images/favicon.jpg" alt="CourseFeed logo" width="64" height="64" />
         <ol>
           <li>Pick a course card</li>
@@ -373,10 +371,13 @@ form input:focus, form select:focus, form textarea:focus { outline: 2px solid va
       <!-- CHALLENGE #9: iframe video + local mp4 video -->
       <section id="videos" class="info-box">
         <h2>Watch</h2>
-        <div class="video-box" style="max-width: 560px;">
-          <iframe src="https://www.youtube.com/embed/ZUW1PjzE5vE" title="Embedded video" width="350" height="150" allowfullscreen="allowfullscreen"></iframe></div>
-        <video controls="controls" width="350" height="250"
-       ><source src="videos/intro.mp4" type="video/mp4" /> </video>
+        <div class="video-box" style="max-width: 350px;">
+          <iframe src="https://www.youtube.com/embed/ZUW1PjzE5vE" title="Embedded video" width="350" height="197" allowfullscreen="allowfullscreen"></iframe>
+        </div>
+        <video controls="controls" width="350" height="197">
+          <source src="videos/intro.mp4" type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
       </section>
 
       <!-- CHALLENGE #9: contact form with design -->
@@ -388,11 +389,8 @@ form input:focus, form select:focus, form textarea:focus { outline: 2px solid va
           <label for="cemail">Email</label>
           <input type="email" id="cemail" name="email" required="required" />
           <label for="ccourse">Course of interest</label>
-          <select id="ccourse" name="course">
-            <option>BS Computer Science</option>
-            <option>BS Nursing</option>
-            <option>BS Business Administration</option>
-          </select>
+          <!-- options are filled by the script from the courses list -->
+          <select id="ccourse" name="course"></select>
           <label for="cmsg">Message</label>
           <textarea id="cmsg" name="message" rows="4"></textarea>
           <button type="submit" class="submit-btn">Send</button>
@@ -421,7 +419,7 @@ form input:focus, form select:focus, form textarea:focus { outline: 2px solid va
   <div id="progress"></div>
   <button id="toTop" class="to-top" type="button" aria-label="Back to top">&uarr;</button>
 
-  <!-- JAVASCRIPT: link to the script file -->
+  <!-- JAVASCRIPT -->
   <script>
 // ===== JAVASCRIPT PART 1: COURSE DATA =====
 // 50 courses in total. To add a new course, copy one block and change the text.
